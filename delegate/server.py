@@ -4,7 +4,7 @@
 Claude passes file *paths*; this process reads them and feeds qwen, so Claude never spends
 tokens reading the material. Standard library only. Read-only: it never writes files.
 
-Env (same names as the gateway): LOCAL_BASE (default http://127.0.0.1:11434; a trailing /v1 is ignored),
+Env: LOCAL_BASE (default http://127.0.0.1:11434; a trailing /v1 is ignored),
      LOCAL_MODEL (required). Optional: DELEGATE_LOG, DELEGATE_TIMEOUT. Needs Ollama (uses /api/chat).
 """
 import json
@@ -26,8 +26,9 @@ MAX_FILE_BYTES = 256 * 1024
 MAX_MATERIAL_TOKENS = 120_000            # leaves room in the 196k context for the answer
 DEFAULT_OUT, MAX_OUT = 700, 4000
 # Never feed these to the model (and so back to Claude), whatever Claude asks for.
-DENY = re.compile(r"(^|/)(\.ssh|\.gnupg|\.aws|\.docker|\.kube|\.config/vastai|\.password-store)(/|$)"
-                  r"|(^|/)(\.env[^/]*|id_(rsa|ed25519|ecdsa)[^/]*|[^/]*\.(pem|key|p12|kdbx))$", re.I)
+DENY = re.compile(r"(^|/)(\.ssh|\.gnupg|\.aws|\.docker|\.kube|\.config/(vastai|gcloud|gh)|\.password-store)(/|$)"
+                  r"|(^|/)(\.netrc|\.git-credentials|\.npmrc|\.pypirc|\.claude\.json|\.credentials\.json|oauth_creds\.json|"
+                  r"\.env[^/]*|id_(rsa|ed25519|ecdsa)[^/]*|[^/]*\.(pem|key|p12|kdbx))$", re.I)
 
 SYSTEM = ("You are a local worker model assisting a stronger model. Do exactly the task, using only the "
           "material given; never invent file contents. Be terse: no preamble, no restating the task, no "
@@ -69,7 +70,7 @@ class ToolError(Exception):
 
 
 def read_materials(paths, text):
-    parts, used = [], 0
+    parts, used = [], 0     # used: raw-content estimate, for the savings log
     for p in paths or []:
         path = Path(p).expanduser()
         try:
@@ -92,9 +93,12 @@ def read_materials(paths, text):
     if text:
         parts.append(f"=== inline text ===\n{text}")
         used += est_tokens(text)
-    if used > MAX_MATERIAL_TOKENS:
-        raise ToolError(f"material is ~{used} tokens, over the {MAX_MATERIAL_TOKENS} limit - split it")
-    return "\n\n".join(parts), used
+    material = "\n\n".join(parts)
+    # Guard on what is actually sent (line numbers included), pessimistically: Ollama truncates silently.
+    worst = len(material) // 3
+    if worst > MAX_MATERIAL_TOKENS:
+        raise ToolError(f"material is ~{worst} tokens, over the {MAX_MATERIAL_TOKENS} limit - split it")
+    return material, used
 
 
 def log_call(rec):

@@ -63,7 +63,7 @@ class T(unittest.TestCase):
     def setUpClass(cls):
         cls.srv = http.server.HTTPServer(("127.0.0.1", 0), FakeOllama)
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
-        cls.url = f"http://127.0.0.1:{cls.srv.server_port}/v1"      # gateway-style base; server must strip /v1
+        cls.url = f"http://127.0.0.1:{cls.srv.server_port}/v1"      # OpenAI-style base; server must strip /v1
 
     @classmethod
     def tearDownClass(cls):
@@ -108,7 +108,13 @@ class T(unittest.TestCase):
     def test_sensitive_and_missing_paths_refused_without_calling_model(self):
         env = Path(self.tmp.name) / ".env"
         env.write_text("TOKEN=abc")
-        for bad in (str(env), str(Path(self.tmp.name) / "nope.txt"), "~/.ssh/id_ed25519"):
+        secrets = []
+        for name in (".netrc", ".git-credentials", ".claude.json", ".config/gcloud/creds.db"):
+            f = Path(self.tmp.name) / name
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text("secret")
+            secrets.append(str(f))
+        for bad in (str(env), str(Path(self.tmp.name) / "nope.txt"), "~/.ssh/id_ed25519", *secrets):
             r = self.c.call(task="x", paths=[bad])
             self.assertTrue(r["isError"], bad)
         self.assertEqual(FakeOllama.calls, [])
@@ -123,6 +129,12 @@ class T(unittest.TestCase):
         f = Path(self.tmp.name) / "big.txt"
         f.write_text("x" * (300 * 1024))
         self.assertTrue(self.c.call(task="x", paths=[str(f)])["isError"])
+
+    def test_material_over_token_limit_refused(self):
+        # Many short lines: line numbers push it over even though the raw text would pass chars/4.
+        r = self.c.call(task="x", text="y" * 370_000)
+        self.assertTrue(r["isError"])
+        self.assertEqual(FakeOllama.calls, [])
 
     def test_model_down_is_a_tool_error_not_a_crash(self):
         c = Client("http://127.0.0.1:9", self.log)

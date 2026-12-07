@@ -1,0 +1,18 @@
+{
+  "kind": "find the call sites",
+  "unlisted": true,
+  "goal": "Replace the 'timeout' setting (seconds) with 'timeout_ms' (milliseconds) everywhere it is used. Behavior stays\nthe same, and callers who still pass 'timeout' keep working.",
+  "read": [
+    "settings.py",
+    "test_settings.py"
+  ],
+  "pattern": "legacy.py",
+  "may": [
+    "settings.py",
+    "client.py",
+    "worker.py",
+    "health.py"
+  ],
+  "constraints": "- load() returns 'timeout_ms' (default 30000) and no 'timeout' key.\n- A 'timeout' override is converted to timeout_ms; if both are passed, timeout_ms wins. load() does not modify its argument.\n- request_options still returns timeout_s in seconds, deadline still works in seconds, and describe() output keeps\n  its format, e.g. 'timeout=30s retries=2' ('1.5s' for 1500 ms).",
+  "shape": "Convert once in load(); each user divides timeout_ms by 1000, and describe formats it with ':g'."
+}

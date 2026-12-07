@@ -1,0 +1,20 @@
+{
+  "kind": "change across modules",
+  "goal": "Make the notes app multi-tenant. Every note belongs to a tenant, and no tenant may ever read, find, count,\nexport, change or delete another tenant's notes.",
+  "read": [
+    "db.py",
+    "cache.py",
+    "service.py",
+    "export.py",
+    "test_notes.py"
+  ],
+  "pattern": "quota.py",
+  "may": [
+    "db.py",
+    "cache.py",
+    "service.py",
+    "export.py"
+  ],
+  "constraints": "- Every Notes method and export() takes the tenant (a str) first: create(tenant, title, body), get(tenant, id),\n  titles(tenant), count(tenant), search(tenant, text), edit(tenant, id, body), remove(tenant, id), export(notes, tenant).\n- get returns None for a note that is missing or not the tenant's. The returned dict keeps its keys id, title, body.\n- edit and remove raise KeyError for a note that is missing or not the tenant's, and change nothing.",
+  "shape": "Put the tenant on the row and in every cache key; check ownership before any write."
+}

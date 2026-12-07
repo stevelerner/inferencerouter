@@ -6,7 +6,7 @@
     "local-delegate": {
       "source": "custom",
       "command": "python3",
-      "args": ["/absolute/path/to/inferencerouter/delegate/server.py"],
+      "args": ["/absolute/path/to/ai/delegate/server.py"],
       "env": {
         "LOCAL_BASE": "http://localhost:11434",
         "LOCAL_MODEL": "your-model-tag"

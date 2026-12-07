@@ -1,0 +1,4 @@
+
+| test | prompt | qwen38 solved | qwen4u solved | q4stock-xhigh solved | q4u-high solved | q38-q8 solved | coder-next solved | qwen38 median s | qwen4u median s | q4stock-xhigh median s | q4u-high median s | q38-q8 median s | coder-next median s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| repo | - | 8/20 | 19/20 | 14/20 | 17/20 | 12/20 | 0/1 | 21 | 46.95 | 58.9 | 13.6 | 261.3 | 209.4 |

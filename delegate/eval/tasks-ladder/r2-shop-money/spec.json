@@ -1,0 +1,21 @@
+{
+  "rung": "2 change existing",
+  "big": {
+    "goal": "Refactor the shop from plain integer cents to a Money value type used everywhere (prices, codes, pricing, receipt), with one shared error class. Behaviour and output stay the same.",
+    "constraints": "- New module shop/errors.py holds ShopError (subclass of ValueError). cart.py imports it from there, so `shop.cart.ShopError` is the same class; every module raises that one class.\n- New module shop/money.py: frozen dataclass Money(cents, currency=\"USD\"). cents must be an int (bools are not ints here) and currency exactly three ASCII capital letters, else ShopError. Equal when cents and currency are equal; hashable.\n- Money + Money and Money - Money give Money; Money * int and int * Money give Money (bool and float are refused with TypeError). Any arithmetic or ordering comparison (<, <=, >, >=) between two different currencies raises ShopError; with a non-Money operand, return NotImplemented (Python then raises TypeError).\n- Money.zero(currency=\"USD\") classmethod. money.percent(rate): rate percent of the amount (rate an int, str or Decimal such as \"8.25\"), rounded half up to a whole cent with Decimal ROUND_HALF_UP (so -2.5 cents becomes -3), same currency.\n- str(Money) is the amount in units with two decimals: \"3.99\", \"0.05\", \"0.00\", \"-0.40\", \"-1234.56\".\n- catalog: CURRENCY = \"USD\"; PRICES values become Money in that currency (same amounts).\n- codes: for kind \"fixed\", Code.value becomes Money(value, CURRENCY); percent values stay ints. Code.min_subtotal becomes Money (Money(0) when absent). The JSON file format does not change.\n- pricing.subtotal, discount, tax and total take and return Money; tax(amount, rate) takes Money. Same rules as today (discount 0 below min_subtotal, fixed capped at the subtotal, tax on subtotal minus discount).\n- receipt.render and the CLI print exactly the same text as today for every cart.",
+    "may": [
+      "shop/errors.py",
+      "shop/money.py",
+      "shop/catalog.py",
+      "shop/cart.py",
+      "shop/codes.py",
+      "shop/pricing.py",
+      "shop/receipt.py",
+      "shop/cli.py"
+    ]
+  },
+  "tests": [
+    "test_money",
+    "test_shop_money"
+  ]
+}

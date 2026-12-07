@@ -1,0 +1,13 @@
+{
+  "kind": "subtle logic",
+  "goal": "Create limiter.py with class SlidingLimiter(limit, window): a per-key sliding-window rate limiter with\nweighted requests. The caller supplies the time.",
+  "read": [
+    "test_limiter.py"
+  ],
+  "pattern": "bucket.py",
+  "may": [
+    "limiter.py"
+  ],
+  "constraints": "- limit is a positive int and window a positive number, else ValueError.\n- allow(key, now, cost=1) -> bool accepts when the cost accepted for key in the last window plus cost is <= limit.\n  A request accepted at time t stops counting at exactly t + window.\n- A rejected request consumes nothing. Keys are independent.\n- cost must be an int from 1 to limit, else ValueError.\n- now never goes backwards for a key; if it does, raise ValueError. Equal times are fine. Rejected calls also\n  advance the key's latest time.\n- retry_after(key, now, cost=1) -> float: seconds until allow would accept that cost, 0.0 if it would now.\n  It records nothing and does not advance the key's latest time; it validates cost and now like allow.",
+  "shape": "Per key keep a deque of (time, cost) and the latest time; expire from the left; retry_after walks the deque until enough is freed."
+}

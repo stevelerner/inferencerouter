@@ -1,0 +1,11 @@
+{
+  "kind": "strict input",
+  "goal": "Create envfile.py with parse_env(text) -> dict, a strict parser for KEY=VALUE configuration text.",
+  "read": [
+    "test_envfile.py"
+  ],
+  "may": [
+    "envfile.py"
+  ],
+  "constraints": "- Lines are separated by '\\n' only; one trailing '\\r' is removed from each line.\n- Lines that are empty or only spaces/tabs, and lines whose first non-space, non-tab character is '#', are ignored.\n- Every other line is KEY=VALUE. KEY is ASCII [A-Z_][A-Z0-9_]* with nothing before it and no space around '='.\n- VALUE is everything after the first '='. Unquoted, it may be empty but may not contain spaces, tabs or double quotes.\n- Quoted, it starts and ends with a double quote; inside, the only escapes are \\\" , \\\\ and \\n (newline), a bare double quote is not allowed, and nothing may follow the closing quote.\n- A repeated KEY is an error.\n- Every error raises ValueError whose message contains 'line N' (N counted from 1, including ignored lines)."
+}

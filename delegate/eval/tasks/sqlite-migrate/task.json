@@ -1,0 +1,14 @@
+{
+  "kind": "schema migration",
+  "goal": "Give events a severity ('info', 'warning' or 'error'). Databases created by the current code must keep working\nwith their data.",
+  "read": [
+    "events.py",
+    "test_events.py"
+  ],
+  "pattern": "users.py",
+  "may": [
+    "events.py"
+  ],
+  "constraints": "- add(ts, message, severity='info'); add_many takes tuples (ts, message) or (ts, message, severity).\n- An unknown severity raises ValueError. add_many is all or nothing.\n- recent(limit=10, min_severity='info') returns events at or above that level, including a 'severity' key.\n- counts() returns a count for each of the three levels.\n- purge(before) never deletes errors and returns the number deleted.\n- Existing rows count as 'info'.",
+  "shape": "Add the column with ALTER TABLE if PRAGMA table_info lacks it; one tuple of levels gives the order; one transaction per write call."
+}

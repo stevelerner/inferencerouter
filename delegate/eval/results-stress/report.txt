@@ -1,0 +1,15 @@
+regular runs recorded: 110 of 110
+
+| test | prompt | qwen38 solved | qwen4 solved | qwen38 median s | qwen4 median s |
+|---|---|---|---|---|---|
+| img-chart | - | 5/5 | 5/5 | 2.2 | 1.8 |
+| img-code | - | 5/5 | 5/5 | 9.6 | 8.6 |
+| img-table | - | 5/5 | 5/5 | 3.8 | 3.3 |
+| img-traceback | - | 5/5 | 5/5 | 3.5 | 2.3 |
+| repo | - | 1/5 | 5/5 | 10.6 | 10 |
+| spec | ~30k | 5/5 | 5/5 | 28.2 | 13 |
+| spec | ~100k | 5/5 | 4/5 | 63 | 22.2 |
+| spec | ~170k | 5/5 | 5/5 | 104.4 | 39.8 |
+| trace | ~30k | 5/5 | 5/5 | 26.2 | 17.2 |
+| trace | ~100k | 5/5 | 5/5 | 65.4 | 32.1 |
+| trace | ~170k | 5/5 | 5/5 | 110.7 | 48.5 |

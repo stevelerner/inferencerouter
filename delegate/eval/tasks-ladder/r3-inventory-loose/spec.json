@@ -1,0 +1,19 @@
+{
+  "rung": "3 loose spec",
+  "big": {
+    "goal": "Add stock reservations per order to the inventory app. An order can reserve stock of an item; reserved stock can only be shipped against that order, and reservations can be released. Reservations are saved with the item; old files without them must still load. The stock report shows reserved and available stock, and the CLI gets reserve, release and ship --order. Follow the visible tests for names and formats.",
+    "constraints": "",
+    "may": [
+      "inventory/models.py",
+      "inventory/store.py",
+      "inventory/service.py",
+      "inventory/report.py",
+      "inventory/cli.py"
+    ]
+  },
+  "tests": [
+    "test_p1_storage",
+    "test_p2_service",
+    "test_p3_report_cli"
+  ]
+}

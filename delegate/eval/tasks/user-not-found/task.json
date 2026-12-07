@@ -1,0 +1,17 @@
+{
+  "kind": "find the call sites",
+  "unlisted": true,
+  "goal": "Make repo.get_user raise UserNotFound for a missing user instead of returning None.",
+  "read": [
+    "repo.py",
+    "test_users.py"
+  ],
+  "may": [
+    "repo.py",
+    "greeting.py",
+    "billing.py",
+    "admin.py",
+    "api.py"
+  ],
+  "constraints": "- Define UserNotFound, a subclass of KeyError, in repo.py.\n- Everything else that calls get_user keeps behaving exactly as before for both existing and missing users."
+}

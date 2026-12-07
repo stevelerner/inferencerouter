@@ -1,0 +1,50 @@
+{
+  "big": {
+    "goal": "Add due dates to the to-do app: stored with each task, validated, an overdue list and snoozing in the service, shown in the list output and usable from the CLI.",
+    "constraints": "- Task gets a fourth field `due`: datetime.date or None, default None.\n- In the JSON file each task row gets \"due\": \"YYYY-MM-DD\" or null. Rows without \"due\" (old files) load as None.\n- service.parse_date(text) -> datetime.date. Dates are text in exactly the form YYYY-MM-DD (four, two and two ASCII digits, nothing else, no surrounding spaces) and must be a real calendar day; anything else raises TodoError.\n- service.add(store, title, due=None): due is None or text checked by parse_date.\n- service.overdue(store, today): open tasks with a due date before today (a task due today is not overdue), sorted by due date then id.\n- service.snooze(store, task_id, days): moves the due date later by days (at least 1); a task without a due date or an unknown id raises TodoError. Saves.\n- report.render(tasks, today=None): after the title, a task with a due date gets two spaces and \"due YYYY-MM-DD\"; then \" !\" when today is given and the task is open and due before today.\n- CLI: global option `--today YYYY-MM-DD` (default: the real date; validated by parse_date), `add TITLE [--due DATE]`, `overdue` (renders service.overdue with today), `snooze ID DAYS`, and `list` now passes today to render. Errors print to stderr and return 1 as today.",
+    "may": [
+      "todo/models.py",
+      "todo/store.py",
+      "todo/service.py",
+      "todo/report.py",
+      "todo/cli.py"
+    ]
+  },
+  "pieces": [
+    {
+      "goal": "Step 1 of 3 (due dates): give each task an optional due date and store it in the JSON file.",
+      "constraints": "- Task gets a fourth field `due`: datetime.date or None, default None.\n- In the JSON file each task row gets \"due\": \"YYYY-MM-DD\" or null. Rows without \"due\" (old files) load as None.",
+      "may": [
+        "todo/models.py",
+        "todo/store.py"
+      ]
+    },
+    {
+      "goal": "Step 2 of 3 (due dates): validate due dates and add the overdue list and snoozing to the service.",
+      "constraints": "- service.parse_date(text) -> datetime.date. Dates are text in exactly the form YYYY-MM-DD (four, two and two ASCII digits, nothing else, no surrounding spaces) and must be a real calendar day; anything else raises TodoError.\n- service.add(store, title, due=None): due is None or text checked by parse_date.\n- service.overdue(store, today): open tasks with a due date before today (a task due today is not overdue), sorted by due date then id.\n- service.snooze(store, task_id, days): moves the due date later by days (at least 1); a task without a due date or an unknown id raises TodoError. Saves.",
+      "may": [
+        "todo/service.py"
+      ]
+    },
+    {
+      "goal": "Step 3 of 3 (due dates): show due dates and overdue marks in the output and expose them in the CLI.",
+      "constraints": "- report.render(tasks, today=None): after the title, a task with a due date gets two spaces and \"due YYYY-MM-DD\"; then \" !\" when today is given and the task is open and due before today.\n- CLI: global option `--today YYYY-MM-DD` (default: the real date; validated by service.parse_date), `add TITLE [--due DATE]`, `overdue` (renders service.overdue(store, today) with today), `snooze ID DAYS` (service.snooze), and `list` now passes today to render. Errors print to stderr and return 1 as today.",
+      "may": [
+        "todo/report.py",
+        "todo/cli.py"
+      ]
+    }
+  ],
+  "read": [
+    "todo/models.py",
+    "todo/store.py",
+    "todo/service.py",
+    "todo/report.py",
+    "todo/cli.py"
+  ],
+  "tests": [
+    "test_p1_storage",
+    "test_p2_service",
+    "test_p3_report_cli"
+  ]
+}

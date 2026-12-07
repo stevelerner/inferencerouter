@@ -1,0 +1,12 @@
+{
+  "kind": "edit a large file",
+  "goal": "Add Library.suspend(member_id) and reinstate(member_id).",
+  "read": [
+    "library.py",
+    "test_library.py"
+  ],
+  "may": [
+    "library.py"
+  ],
+  "constraints": "- Both raise KeyError for an unknown member and may be repeated without error.\n- A suspended member's checkout, renew and place_hold raise PermissionError and change nothing. They can still return books, pay fines and cancel holds.\n- While a member is suspended their holds are kept in place but count for nothing: other members, waiting_list, next_in_line, renew and popular_books behave as if those holds did not exist. After reinstate the holds count again in their original positions.\n- active_members() leaves suspended members out. member_report adds 'suspended': bool.\n- export_members_csv adds a last column 'suspended' with yes or no.\n- holds_of still lists a suspended member's own holds."
+}

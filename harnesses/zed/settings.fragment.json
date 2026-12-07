@@ -1,0 +1,21 @@
+  "language_models": {
+    // Direct to Ollama on navigator — no router in the path. (A broker used
+    // to sit in front of this to arbitrate VRAM against a second, standalone
+    // llama.cpp server; that setup was benchmarked against this plain Ollama
+    // model, found no quality edge and was slower, and was retired — see
+    // ../evidence/q4-vs-q6-results.md.)
+    "ollama": {
+      "api_url": "http://192.168.68.71:11434",
+      "available_models": [
+        {
+          "name": "qwen3.8:27b-mtp-q4_K_M",
+          "display_name": "qwen3.8 27B (local)",
+          "max_tokens": 196608,
+          "supports_tools": true,
+          "supports_thinking": true,
+          "supports_images": false,
+          "keep_alive": "60m",
+        },
+      ],
+    },
+  },

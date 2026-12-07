@@ -1,0 +1,12 @@
+| input | model | thinking | runs | solved | false pass | fail | median s | median input tok, 1-round runs |
+|---|---|---|---|---|---|---|---|---|
+| small | qwen38 | low | 52 | 46 (88%) | 1 | 5 | 16.15 | - |
+| small | qwen38 | medium | 13 | 13 (100%) | 0 | 0 | 25.1 | 1477 |
+| small | qwen4 | low | 52 | 35 (67%) | 7 | 10 | 8.75 | - |
+| small | qwen4 | medium | 13 | 13 (100%) | 0 | 0 | 22.1 | 1448 |
+| small | qwen4 | high | 13 | 11 (84%) | 2 | 0 | 24.1 | 1448 |
+| large | qwen38 | low | 13 | 12 (92%) | 0 | 1 | 50.9 | 57600 |
+| large | qwen38 | medium | 13 | 12 (92%) | 0 | 1 | 59.2 | 57443.5 |
+| large | qwen4 | low | 13 | 9 (69%) | 1 | 3 | 18.6 | 58032 |
+| large | qwen4 | medium | 13 | 11 (84%) | 1 | 1 | 31.1 | 58539.5 |
+| large | qwen4 | high | 13 | 12 (92%) | 1 | 0 | 41.5 | 58115.5 |

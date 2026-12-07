@@ -1,0 +1,19 @@
+{
+  "kind": "change across modules",
+  "goal": "Add a currency to every payment, stored, validated and reported. Amounts in different currencies must\nnever be added together.",
+  "read": [
+    "store.py",
+    "service.py",
+    "report.py",
+    "test_payments.py"
+  ],
+  "pattern": "regions.py",
+  "may": [
+    "store.py",
+    "service.py",
+    "report.py"
+  ],
+  "constraints": "- record(store, user, amount, currency='USD') and Store.add(user, amount, currency='USD').\n- record accepts exactly three ASCII uppercase letters, else raises ValueError and stores nothing.\n- totals(store) returns {user: {currency: total}}.\n- totals(store, currency='EUR') returns {user: total} for that currency only, omitting users with none.",
+  "shape": "Add one 'currency' key to the row dict; build the nested dict in totals and derive the filtered view from it.",
+  "easy": true
+}

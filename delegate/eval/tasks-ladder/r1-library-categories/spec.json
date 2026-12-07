@@ -1,0 +1,36 @@
+{
+  "rung": "1 bigger repo",
+  "big": {
+    "goal": "Add book categories to the library: adult, children's and reference books, with a junior member tier. Reference books stay in the building, juniors borrow children's books only, and children's books go out for at most two weeks. Categories are stored, validated, imported and exported, and shown in reports, stats, search and the CLI.",
+    "constraints": "- Book gets a field `category` (default \"adult\"); the categories are \"adult\", \"children\" and \"reference\". Stored in each JSON book row as \"category\"; rows without it load as \"adult\".\n- validation.CATEGORIES = (\"adult\", \"children\", \"reference\") and validation.check_category(text): the text stripped and lower-cased must be one of them (returned lower-cased); anything else (including non-text) raises LibraryError.\n- catalog.add_book(store, isbn, title, author, year, copies, today, category=\"adult\"): category checked by check_category.\n- catalog.set_category(store, isbn, category): checked the same way; a book with copies on loan cannot become \"reference\". Saves.\n- catalog.search(store, text=\"\", field=\"any\", tag_name=None, category=None): also filters by category when given (checked by check_category).\n- policy: new tier \"junior\": Tier(max_loans=3, loan_days=14, max_renewals=1, fee_per_day=0, fee_cap=0, grace_days=0). CHILDREN_MAX_DAYS = 14. policy.loan_days(tier_name, category): the tier's loan_days, but at most 14 for \"children\" books. policy.may_borrow(tier_name, category): reference books never; junior members only children's books; otherwise yes.\n- loans.checkout refuses (LibraryError, nothing changes) when may_borrow is false; the due date is start + policy.loan_days(member tier, book category). loans.renew extends by policy.loan_days(member tier, the book's current category). Due dates of loans already out do not change when a category changes.\n- importer: an optional \"category\" column; blank or missing means \"adult\"; surrounding spaces and case are ignored; a bad category is a problem line like other bad values.\n- export.books_csv: a \"category\" column after \"year\".\n- reports.inventory: a CATEGORY column after TITLE, left-aligned.\n- stats.loans_by_category(store): {category: number of loans ever started} for categories with at least one loan, sorted by category; loans of books no longer in the catalog are left out. The CLI `stats` command prints it as a last line \"loans by category: {...}\".\n- CLI: `add-book ... --category C` (default adult), `search ... --category C`, new `set-category ISBN CATEGORY`; `register --tier junior` works. Errors print to stderr and return 1 as today.",
+    "may": [
+      "library/__init__.py",
+      "library/acquisitions.py",
+      "library/catalog.py",
+      "library/cli.py",
+      "library/dates.py",
+      "library/errors.py",
+      "library/events.py",
+      "library/export.py",
+      "library/fees.py",
+      "library/importer.py",
+      "library/loans.py",
+      "library/members.py",
+      "library/models.py",
+      "library/money.py",
+      "library/notices.py",
+      "library/payments.py",
+      "library/policy.py",
+      "library/reports.py",
+      "library/rooms.py",
+      "library/stats.py",
+      "library/store.py",
+      "library/textfmt.py",
+      "library/validation.py"
+    ]
+  },
+  "tests": [
+    "test_categories",
+    "test_categories_cli"
+  ]
+}

@@ -1,0 +1,13 @@
+diff --git a/benchmark/benchmark.py b/benchmark/benchmark.py
+index cc694a9..ddf8dc1 100755
+--- a/benchmark/benchmark.py
++++ b/benchmark/benchmark.py
+@@ -979,7 +979,7 @@ def run_test_real(
+ 
+ 
+ def run_unit_tests(original_dname, testdir, history_fname, test_files):
+-    timeout = 60 * 3
++    timeout = 60 * 10  # patched (was 60 * 3): Java/Gradle builds in a fresh container exceed 3 minutes
+ 
+     # Map of file extensions to test commands
+     TEST_COMMANDS = {

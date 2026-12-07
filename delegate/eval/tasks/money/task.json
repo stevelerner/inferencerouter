@@ -1,0 +1,11 @@
+{
+  "kind": "strict input",
+  "goal": "Create money.py with parse_amount(text) -> int cents, format_amount(cents) -> str and\nsplit(cents, parts) -> list of ints.",
+  "read": [
+    "test_money.py"
+  ],
+  "may": [
+    "money.py"
+  ],
+  "constraints": "- parse_amount accepts an optional leading '-', then whole digits either plain ('1234567') or comma-grouped in threes ('1,234,567'), then optionally '.' and one or two digits.\n- The whole part has no leading zero unless it is exactly '0'. Only ASCII digits. No whitespace, no '+', no '.5' or '5.'. A negative zero such as '-0.00' is invalid. Anything invalid, including a non-str, raises ValueError.\n- format_amount returns comma grouping and exactly two decimals, e.g. '-1,234.05'. It raises ValueError unless cents is an int (bool does not count).\n- split returns parts ints that add up to cents and differ by at most 1, larger magnitudes first. cents may be negative. parts must be an int >= 1, else ValueError."
+}

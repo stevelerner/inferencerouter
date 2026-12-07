@@ -1,0 +1,16 @@
+{
+  "kind": "change across modules",
+  "goal": "Give jobs a priority and a retry limit, with failures recorded and reported.",
+  "read": [
+    "jobs.py",
+    "worker.py",
+    "stats.py",
+    "test_jobs.py"
+  ],
+  "may": [
+    "jobs.py",
+    "worker.py",
+    "stats.py"
+  ],
+  "constraints": "- Store.add(payload, priority=0, max_attempts=1) -> id. priority is an int; max_attempts an int >= 1, else ValueError and nothing is stored.\n- run_one(store, handler) takes the pending job with the highest priority, the one waiting longest on ties, and calls handler(payload). It returns the job id, or None when nothing is pending.\n- If the handler returns, the job is done. If it raises an Exception, run_one does not propagate it: the job stays pending while it has attempts left, now behind the other pending jobs of the same priority, otherwise it is failed.\n- A BaseException that is not an Exception propagates; the job stays pending in its place and the attempt is not counted.\n- store.get(id) returns a copy {'id', 'payload', 'status', 'priority', 'attempts', 'error'}; unknown id raises KeyError. status is pending, done or failed; attempts counts every counted run; error is str(exception) of a failed last run, else None.\n- summary(store) returns {'pending': n, 'done': n, 'failed': n}."
+}

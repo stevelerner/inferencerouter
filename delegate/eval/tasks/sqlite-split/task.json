@@ -1,0 +1,12 @@
+{
+  "kind": "schema migration",
+  "goal": "Split contacts.name into first and last, and store balance as integer balance_cents instead of a float number\nof dollars. Databases created by the current code must keep working with all their data.",
+  "read": [
+    "contacts.py",
+    "test_contacts.py"
+  ],
+  "may": [
+    "contacts.py"
+  ],
+  "constraints": "- The contacts table has exactly the columns id, first, last, balance_cents; first, last and balance_cents are NOT NULL.\n- Existing rows keep their id. The name, with outer spaces stripped, splits at its first space: first is before it, last is the rest stripped (empty if there is no space). balance becomes cents rounded to the nearest cent; NULL becomes 0.\n- Every existing note is kept, and deleting a contact still deletes its notes.\n- Opening a database again changes nothing. New and migrated databases behave the same.\n- add(first, last, balance_cents=0) -> id. get(id) -> {'id', 'first', 'last', 'balance_cents'} or None.\n- pay(id, cents) adds to the balance; cents must be a positive int, else ValueError; unknown id raises KeyError.\n- remove(id) raises KeyError for an unknown id. total_cents() is 0 when empty. add_note and notes do not change."
+}

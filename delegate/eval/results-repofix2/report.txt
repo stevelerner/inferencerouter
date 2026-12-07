@@ -1,0 +1,5 @@
+| model | seeds | solved all | mean units fixed | median s |
+|---|---|---|---|---|
+| qwen4u | 40 | 32/40 | 97% | 85.65 |
+| q4stock-xhigh | 8 | 5/8 | 95% | 179.6 |
+| qwen38 | 40 | 37/40 | 99% | 36.85 |

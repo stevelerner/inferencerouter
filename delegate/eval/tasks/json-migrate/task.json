@@ -1,0 +1,12 @@
+{
+  "kind": "file format migration",
+  "goal": "Move TodoStore to a version 2 file format with stable ids and a status per item. Files written by the\ncurrent code must keep working with their data.",
+  "read": [
+    "todos.py",
+    "test_todos.py"
+  ],
+  "may": [
+    "todos.py"
+  ],
+  "constraints": "- The new file is JSON {\"version\": 2, \"next_id\": n, \"items\": [{\"id\": 1, \"title\": \"...\", \"status\": \"open\"}]}. Status is open, doing or done.\n- An old file is a JSON list of {\"title\", \"done\"}: done true becomes done, else open; ids are 1, 2, ... in file order. A missing file is an empty store.\n- Opening a store never writes. A file with any other version raises ValueError and is left unchanged.\n- add(title) -> id. set_status(id, status) raises KeyError for an unknown id and ValueError for a bad status. remove(id) raises KeyError for an unknown id.\n- Ids are never reused, also after remove and reopening.\n- list(status=None) returns copies of the item dicts ordered by id, optionally only one status. finish() is removed.\n- Writes are atomic: write a temporary file in the same directory, then os.replace it over the store. If that fails, the exception propagates, the old file and the store's items are unchanged and no temporary file is left."
+}

@@ -1,0 +1,19 @@
+{
+  "rung": "4 harder logic",
+  "big": {
+    "goal": "Add repeating tasks to the to-do app: a small rule language (every N days, weekly on given days, weekdays, monthly on a day or on the last weekday), the next task created on completion, a preview of upcoming dates, and the CLI options.",
+    "constraints": "- New module todo/recur.py with RuleError(ValueError), a Rule class and parse_rule(text) -> Rule. Rule.text is the normalised rule (lower case, runs of whitespace collapsed to one space, stripped); rule.next(prev) returns the first due date after the date prev.\n- Rules after normalising (anything else raises RuleError; N is ASCII digits without a leading zero, 1-365; day names are mon tue wed thu fri sat sun):\n  - \"every day\" or \"every N day(s)\": prev + N days.\n  - \"every week on DAYS\" or \"every N week(s) on DAYS\": DAYS is one or more day names joined by commas without spaces, no repeats, any order. If a listed day comes later in prev's own Monday-Sunday week, it is the next date (the earliest such); otherwise the earliest listed day in the week N weeks after prev's week.\n  - \"every weekday\": the next Monday-Friday date after prev.\n  - \"monthly on day D\" (D 1-31): day D of a month, or that month's last day when it is shorter; the next such date after prev (so Jan 31 -> Feb 28 -> Mar 31; it does not drift).\n  - \"monthly on the last DAY\": the last such weekday of a month; the next one after prev.\n- Task gets a fifth field `repeat`: the normalised rule text or None (default). Stored in the JSON row as \"repeat\" (null when none); old rows without it load as None.\n- service.add(store, title, due=None, repeat=None): a repeat needs a due date; a bad rule or a repeat without due raises TodoError (RuleError never escapes the service).\n- service.complete(store, task_id): marks done. If the task repeats and was not already done, it also creates a new open task with the next id, the same title and rule, and due = rule.next(old due), and returns it; otherwise returns None. Saves.\n- service.upcoming(store, task_id, n): the next n due dates after the task's due date (n 1-50), as a list of dates; a task without repeat or a bad n raises TodoError.\n- report.render: after the due text (and \" !\" if any), a repeating task gets \"  (repeat)\".\n- CLI: `add TITLE [--due DATE] [--repeat RULE]`; `done ID` prints \"next: ID due YYYY-MM-DD\" when a successor was made (nothing otherwise); `upcoming ID N` prints one date per line. Errors print to stderr and return 1 as today.",
+    "may": [
+      "todo/recur.py",
+      "todo/models.py",
+      "todo/store.py",
+      "todo/service.py",
+      "todo/report.py",
+      "todo/cli.py"
+    ]
+  },
+  "tests": [
+    "test_recur_rules",
+    "test_recur_service_cli"
+  ]
+}

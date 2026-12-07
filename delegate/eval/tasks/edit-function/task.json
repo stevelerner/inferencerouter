@@ -1,0 +1,15 @@
+{
+  "kind": "change one function",
+  "goal": "Make service_stats in red.py kind-aware: a service's numbers must describe the requests it serves,\nnot the calls it makes.",
+  "read": [
+    "red.py",
+    "test_red.py"
+  ],
+  "pattern": "edges.py",
+  "may": [
+    "red.py"
+  ],
+  "constraints": "- Spans may carry 'kind': 'server', 'client', 'consumer', 'producer' or 'internal'.\n- If a service has any server or consumer spans, count only those for it.\n- Otherwise count all of that service's spans (including spans with no 'kind').\n- Every service seen stays in the result. The return format does not change.",
+  "shape": "Group each service's spans in one list, then filter that list once; no parallel counters.",
+  "easy": true
+}

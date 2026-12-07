@@ -1,0 +1,50 @@
+{
+  "big": {
+    "goal": "Add stock reservations per order to the inventory app: stored with each item, enforced by the service, shown in the report and usable from the CLI.",
+    "constraints": "- Item gets a fourth field `reserved`: dict of order id -> qty, default empty, and a read-only property `available` = on_hand minus the sum of reserved.\n- In the JSON file each item row gets \"reserved\": a list of {\"order\": ..., \"qty\": ...} sorted by order. Rows without \"reserved\" (old files) load with no reservations.\n- service.reserve(store, sku, order, qty): qty must be positive and at most available, else StockError and nothing changes; reserving again for the same order adds to it. Saves.\n- service.release(store, sku, order): removes that order's reservation; an order with none raises StockError. Saves.\n- service.ship(store, sku, qty, order=None): without order, qty must be at most available (reserved stock cannot be shipped); with order, qty must be at most that order's reservation, which is reduced by qty and removed at 0. Either way on_hand drops by qty. Errors raise StockError and change nothing.\n- Report: header and rows get two more right-aligned columns: RESERVED (width 9, sum of reservations) and AVAILABLE (width 10).\n- CLI: `reserve SKU ORDER QTY`, `release SKU ORDER`, and `ship SKU QTY [--order ORDER]`; errors print to stderr and return 1 as today.",
+    "may": [
+      "inventory/models.py",
+      "inventory/store.py",
+      "inventory/service.py",
+      "inventory/report.py",
+      "inventory/cli.py"
+    ]
+  },
+  "pieces": [
+    {
+      "goal": "Step 1 of 3 (stock reservations): give each item its reservations and store them in the JSON file.",
+      "constraints": "- Item gets a fourth field `reserved`: dict of order id -> qty, default empty, and a read-only property `available` = on_hand minus the sum of reserved.\n- In the JSON file each item row gets \"reserved\": a list of {\"order\": ..., \"qty\": ...} sorted by order. Rows without \"reserved\" (old files) load with no reservations.",
+      "may": [
+        "inventory/models.py",
+        "inventory/store.py"
+      ]
+    },
+    {
+      "goal": "Step 2 of 3 (stock reservations): add reserve and release to the service and make ship respect reservations.",
+      "constraints": "- service.reserve(store, sku, order, qty): qty must be positive and at most item.available, else StockError and nothing changes; reserving again for the same order adds to it. Saves.\n- service.release(store, sku, order): removes that order's reservation; an order with none raises StockError. Saves.\n- service.ship(store, sku, qty, order=None): without order, qty must be at most available (reserved stock cannot be shipped); with order, qty must be at most that order's reservation, which is reduced by qty and removed at 0. Either way on_hand drops by qty. Errors raise StockError and change nothing.",
+      "may": [
+        "inventory/service.py"
+      ]
+    },
+    {
+      "goal": "Step 3 of 3 (stock reservations): show reservations in the report and expose them in the CLI.",
+      "constraints": "- Report: header and rows get two more right-aligned columns: RESERVED (width 9, sum of reservations) and AVAILABLE (width 10, item.available).\n- CLI: `reserve SKU ORDER QTY`, `release SKU ORDER`, and `ship SKU QTY [--order ORDER]`, calling service.reserve, service.release and service.ship(store, sku, qty, order); errors print to stderr and return 1 as today.",
+      "may": [
+        "inventory/report.py",
+        "inventory/cli.py"
+      ]
+    }
+  ],
+  "read": [
+    "inventory/models.py",
+    "inventory/store.py",
+    "inventory/service.py",
+    "inventory/report.py",
+    "inventory/cli.py"
+  ],
+  "tests": [
+    "test_p1_storage",
+    "test_p2_service",
+    "test_p3_report_cli"
+  ]
+}

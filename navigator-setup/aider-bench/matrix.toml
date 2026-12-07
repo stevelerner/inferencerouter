@@ -1,0 +1,81 @@
+# The runs, in priority order (a start works down this list). `round` groups them: `start --round top3`.
+# Phase 1 is round "top3": the three most likely winners, run first to get an answer fast. Everything else is later.
+# name: folder-safe label. model: Ollama tag. effort: reasoning_effort sent to Ollama (high = medium, xhigh = max there).
+# No effort = a model with no thinking mode (Devstral, Coder-Next): Ollama would reject a thinking level.
+# A run whose model is not in `ollama list` is skipped, not fatal. Changing a run's settings after it has started makes
+# it refuse to continue (rename the run instead), so two setups never end up in one number.
+
+# Phase 1 (round top3): qwen4 against qwen3.8, and the one candidate from a different size class (Coder-Next, slow).
+# Round 1: the cheap challengers and variants, next.
+[[run]]
+name = "q4u-high"
+model = "qwen4-unsloth:ud-q4_K_M"
+effort = "high"
+round = "top3"
+
+[[run]]
+name = "q38-q4-high"
+model = "qwen3.8:27b-mtp-q4_K_M"
+effort = "high"
+round = "top3"
+
+[[run]]
+name = "devstral-q6"
+model = "devstral-small-2-unsloth:ud-q6_K_XL"
+round = "1"
+
+[[run]]
+name = "q4u-xhigh"
+model = "qwen4-unsloth:ud-q4_K_M"
+effort = "xhigh"
+round = "1"
+
+[[run]]
+name = "q38u-q6-high"
+model = "qwen3.8-unsloth:ud-q6_K"
+effort = "high"
+round = "1"
+
+[[run]]
+name = "coder-next-q4"
+model = "qwen3-coder-next-unsloth:ud-q4_K_M"
+round = "top3"
+
+# Round 2: only if round 1 says qwen4 is the one to beat.
+[[run]]
+name = "q4stock-high"
+model = "qwen4:35b-a3b-q4_K_M"
+effort = "high"
+round = "2"
+
+[[run]]
+name = "q4u-q5ks-high"
+model = "qwen4-unsloth:ud-q5_K_S"
+effort = "high"
+round = "2"
+
+[[run]]
+name = "q4u-q6k-high"
+model = "qwen4-unsloth:ud-q6_K"
+effort = "high"
+round = "2"
+
+# Round 3: the big-MoE class, up to about 80 GB (32 GB VRAM + 62 GB RAM), mostly on the CPU: slow, but quality is the
+# criterion. effort = "auto": high if Ollama says the model has a thinking mode, none otherwise.
+[[run]]
+name = "gpt-oss-120b"
+model = "gpt-oss:120b"
+effort = "auto"
+round = "3"
+
+[[run]]
+name = "flash-next-iq2xs"
+model = "qwen3.8-flash-next-unsloth:ud-iq2_xs"
+effort = "auto"
+round = "3"
+
+[[run]]
+name = "glm45air-iq4xs"
+model = "glm-4.5-air-unsloth:iq4_xs"
+effort = "auto"
+round = "3"

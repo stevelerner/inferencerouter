@@ -1,0 +1,13 @@
+{
+  "kind": "new file",
+  "goal": "Create duration.py with parse_duration(text) -> int seconds and format_duration(seconds) -> str.\nUnits are d, h, m, s, written like '1d2h3m4s'.",
+  "read": [
+    "test_duration.py"
+  ],
+  "pattern": "sizes.py",
+  "may": [
+    "duration.py"
+  ],
+  "constraints": "- Each unit appears at most once, in the order d, h, m, s; any unit may be omitted, but not all.\n- parse_duration raises ValueError for anything else, including surrounding or inner whitespace, signs and decimals. Only ASCII digits.\n- format_duration omits zero units, returns '0s' for 0 and raises ValueError for negative input.",
+  "shape": "One anchored regex with four optional groups for parsing; a (suffix, seconds) table for formatting."
+}

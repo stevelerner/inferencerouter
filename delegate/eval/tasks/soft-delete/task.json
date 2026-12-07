@@ -1,0 +1,14 @@
+{
+  "kind": "edit a large file",
+  "goal": "Add Inventory.delete(sku) as a soft delete. Afterwards the item must behave in every way as if it did not\nexist, except that history(sku) still returns its past movements, followed by ('delete', 0).",
+  "read": [
+    "inventory.py",
+    "test_inventory.py"
+  ],
+  "pattern": "audit.py",
+  "may": [
+    "inventory.py"
+  ],
+  "constraints": "- delete of an unknown or already deleted sku raises KeyError.\n- A deleted sku can be added again; its history keeps the earlier movements.",
+  "shape": "Move the record out of _items into a separate dict, so no reader needs to change."
+}

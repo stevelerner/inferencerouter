@@ -1,0 +1,19 @@
+{
+  "rung": "4 harder logic",
+  "big": {
+    "goal": "Add promotions to the shop: multibuy offers (buy 3 pay 2) and bundles (these items together for a price), loaded from a JSON file. The cart gets the best possible combination of promotions, shown on the receipt, before any discount code and tax.",
+    "constraints": "- New module shop/promos.py. load_promos(path): the file is a JSON list of promotions, each with a non-empty unique \"name\" and a \"kind\":\n  - \"multibuy\": \"sku\" (in the catalog), \"buy\" (int >= 2), \"pay\" (int, 1 to buy-1): each group of `buy` units of sku costs `pay` units' price.\n  - \"bundle\": \"items\" (object sku -> int qty >= 1, at least 2 units in total, every sku in the catalog) and \"price\" (int cents >= 0): that set of units together costs price.\n  Anything else (missing or bad fields, bools as numbers, unknown kind or sku, duplicate name) raises ShopError. It returns a list of promotion objects, in file order, each with a .name attribute.\n- One application's saving = list price of the units it uses - what is paid for them. A promotion can be applied any number of times; each unit in the cart counts toward at most one application. Applications that would save 0 or less are never used.\n- pricing.promotions(cart, promos=None) -> (total saving in cents, {promo name: times applied}): the combination with the largest total saving (an optimum, not a greedy pick; carts can hold dozens of units, so it must not be exponential in the quantities). (0, {}) with no promos (None or empty). When several combinations tie, any of them is fine.\n- pricing.subtotal stays the list-price subtotal. Add pricing.net_subtotal(cart, promos=None) = subtotal - promotion saving. discount(cart, promos=None) and total(cart, rate, promos=None): the discount code (min_subtotal and percent) works on the net subtotal, tax is on net subtotal minus discount, total = net subtotal - discount + tax.\n- receipt.render(cart, rate, promos=None): after the item rows, one row per applied promotion sorted by name: label \"<name> x<times>\", text \"-\" + money(saving of those applications); the Subtotal row shows the net subtotal; then Discount, Tax, Total as today. Without promotions the receipt is exactly as today.\n- CLI: option --promos PATH; when given, promotions are loaded and used for the receipt; without it, no promotions.",
+    "may": [
+      "shop/promos.py",
+      "shop/catalog.py",
+      "shop/cart.py",
+      "shop/codes.py",
+      "shop/pricing.py",
+      "shop/receipt.py",
+      "shop/cli.py"
+    ]
+  },
+  "tests": [
+    "test_promos"
+  ]
+}

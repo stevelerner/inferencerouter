@@ -1,0 +1,41 @@
+# Source of truth for which backends the harnesses point at.
+#
+# Nothing reads this at runtime — harnesses hold their own config. This file is
+# what `status.py` compares them against, so drift shows up as a diff instead of
+# a surprise. Update it first, then the harness fragments.
+#
+# A broker + a second, standalone llama.cpp server (Q6_K+MTP) briefly fronted
+# navigator instead of plain Ollama. Benchmarked against the Ollama config
+# below, found no quality edge and was slower, and was retired — see
+# evidence/q4-vs-q6-results.md.
+
+[hosts.navigator]
+url = "http://192.168.68.71:11434"
+ollama = true
+description = "Linux box, RTX 5090 32GB, Ollama on the LAN."
+current = true
+
+# Local models. Measurements live in evidence/.
+[[models]]
+tag = "qwen3.8:27b-mtp-q4_K_M"
+host = "navigator"
+role = "coding"
+max_input_tokens = 196608
+notes = "Default. Q4_K_M+MTP via Ollama directly, no broker. ~118 tok/s at 128K context, 190K usable input; see evidence/qwen3.8-27b-results.md. Benchmarked against Q6_K+MTP (evidence/q4-vs-q6-results.md) — no quality edge, and Q6_K+MTP was ~12-15% slower — so this stayed the default."
+
+[[models]]
+tag = "qwen2.5-coder:1.5b-base"
+host = "navigator"
+role = "autocomplete"
+
+[[models]]
+tag = "nomic-embed-text:latest"
+host = "navigator"
+role = "embed"
+
+# Which harness targets what. `config` paths are checked by status.py.
+[harnesses.zed]
+config = "~/.config/zed/settings.json"
+backend = "local"
+model = "qwen3.8:27b-mtp-q4_K_M"
+notes = "local qwen via the native ollama provider, straight Ollama, no broker."

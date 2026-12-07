@@ -1,0 +1,19 @@
+{
+  "rung": "3 loose spec",
+  "big": {
+    "goal": "Add due dates to the to-do app. Tasks can have an optional due date (YYYY-MM-DD) that is saved with them; old files without due dates must still load. Add an overdue list and a way to snooze a task by some days. The list output shows the due date and marks overdue tasks. The CLI gets add --due, overdue, snooze and a global --today. Follow the visible tests for names and formats.",
+    "constraints": "",
+    "may": [
+      "todo/models.py",
+      "todo/store.py",
+      "todo/service.py",
+      "todo/report.py",
+      "todo/cli.py"
+    ]
+  },
+  "tests": [
+    "test_p1_storage",
+    "test_p2_service",
+    "test_p3_report_cli"
+  ]
+}

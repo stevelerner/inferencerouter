@@ -1,0 +1,18 @@
+{
+  "rung": "2 change existing",
+  "big": {
+    "goal": "Move the inventory app's storage from a JSON file to SQLite and add a movement history: every stock change is recorded, shown per item, and old JSON files can be imported.",
+    "constraints": "- store.Store(path) keeps everything in a SQLite database at path (sqlite3 module), creating it when missing, with tables items(sku TEXT PRIMARY KEY, name, on_hand), reservations(sku, order_id, qty; primary key sku+order_id) and movements(id INTEGER PRIMARY KEY AUTOINCREMENT, sku, kind, qty, order_id NULL). Store.items is still a dict sku -> Item loaded when the store opens, with reserved filled from the reservations table; the rest of the code keeps using store.items and store.save().\n- Store.save() writes all items and reservations and the movements recorded since the last save, in one transaction. Store.close() closes the connection.\n- Store.record(kind, sku, qty, order=None) queues a movement; it is written by the next save(). Store.movements(sku=None) returns [(kind, sku, qty, order_or_None), ...] oldest first, for one sku or all.\n- Each successful service call records one movement before saving: receive -> (\"receive\", sku, qty, None); ship -> (\"ship\", sku, qty, order or None); reserve -> (\"reserve\", sku, qty, order); release -> (\"release\", sku, the qty that was reserved, order). add_item records nothing. A call that raises StockError records and changes nothing.\n- store.import_json(store, json_path) loads the old JSON file format ({\"items\": [{\"sku\", \"name\", \"on_hand\", optional \"reserved\": [{\"order\", \"qty\"}]}]}) into store, saves, records no movements and returns the number of items. If any sku is already in the store it raises service.StockError and imports nothing.\n- report.history(store, sku): one line per movement of sku, oldest first: kind left-aligned in 8, qty right-aligned in 6, then two spaces and the order id only when there is one; lines joined with newlines (empty string when none). Unknown sku raises StockError.\n- CLI: --db default becomes inventory.db; new commands `history SKU` (prints report.history) and `import PATH` (prints \"imported N items\"). The store is closed when main returns. Errors print to stderr and return 1 as today.",
+    "may": [
+      "inventory/models.py",
+      "inventory/store.py",
+      "inventory/service.py",
+      "inventory/report.py",
+      "inventory/cli.py"
+    ]
+  },
+  "tests": [
+    "test_sqlite_store",
+    "test_history_cli"
+  ]
+}

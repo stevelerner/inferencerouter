@@ -1,0 +1,14 @@
+{
+  "kind": "merge logic",
+  "goal": "Create merge.py with merge_windows(windows, gap=0): merge maintenance windows per host.",
+  "read": [
+    "test_merge.py"
+  ],
+  "pattern": "schedule.py",
+  "may": [
+    "merge.py"
+  ],
+  "constraints": "- Input: iterable of (host, start, end) with integers. Do not modify the input.\n- Raise ValueError if any end < start or gap < 0.\n- Windows of one host merge when they overlap or the next starts no more than gap after the current ends.\n- Zero-length windows (start == end) are dropped before merging.\n- Return a list of tuples sorted by host, then start.",
+  "shape": "Sort once, then a single pass that extends the last output entry.",
+  "easy": true
+}

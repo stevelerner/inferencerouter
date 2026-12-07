@@ -1,0 +1,37 @@
+{
+  "rung": "1 bigger repo",
+  "big": {
+    "goal": "Add holds to the library: a member can queue for a book when no copy is free; a returned copy is kept for the first in the queue for a few days (by tier), then passes on if not collected. Holds are stored, enforced at checkout, shown in reports and a notice, and usable from the CLI.",
+    "constraints": "- models.Hold dataclass: id, isbn, member_id, placed (date), state = \"waiting\" (also \"ready\", \"collected\", \"cancelled\", \"expired\"), ready_on = None, expires = None (the last day a ready hold can be collected). Open holds are those waiting or ready.\n- Store keeps holds in store.holds (id -> Hold) and in the JSON file as \"holds\", a list of rows sorted by id with keys id, isbn, member_id, placed, state, ready_on, expires (dates as YYYY-MM-DD or null). Hold ids come from store.new_id(\"hold\"), stored under next_ids \"hold\". Files without \"holds\" or without next_ids \"hold\" still load (no holds, next id 1).\n- policy.Tier gets hold_days and max_holds: standard 3 and 3, premium 7 and 10, staff 7 and 20.\n- New module library/holds.py:\n  - place(store, isbn, member_id, today) -> Hold: the member must be active and the book exist; refused (LibraryError) when a copy is available now, when the member already has an open hold on that book or has it on loan, or already has max_holds open holds. Saves.\n  - queue(store, isbn): waiting holds for isbn ordered by placed, then id.\n  - on_shelf(store, isbn): number of ready holds for isbn.\n  - promote(store, isbn, today) -> list of holds made ready: while a copy is available and the queue is not empty, the first waiting hold becomes ready with ready_on = today and expires = today + hold_days of that member's tier. Does not save.\n  - cancel(store, hold_id, member_id, today) -> list of holds made ready: only an open hold of that member can be cancelled (else LibraryError); it becomes \"cancelled\" and the queue is promoted. Saves.\n  - expire(store, today) -> (expired holds, holds made ready): ready holds whose expires is before today become \"expired\" (lowest id first), then the queues of their books are promoted. Saves.\n- catalog.available = copies - on loan - ready holds. catalog.remove_book also refuses a book with open holds; members.deactivate also refuses a member with open holds.\n- loans.checkout: a member with a ready hold on the book may borrow it even though available is 0 (the held copy is theirs); the hold becomes \"collected\". Everyone else needs available >= 1 as today. All the other checkout rules still apply.\n- loans.return_book now returns (loan, fee or None, holds made ready): after closing the loan it promotes the book's queue.\n- notices.hold_ready_notice(store, hold): \"To: NAME <EMAIL>\", \"Subject: Ready to collect: TITLE\", an empty line, then \"\\\"TITLE\\\" is waiting for you at the desk until YYYY-MM-DD.\" (expires), joined with newlines.\n- reports.holds(store): textfmt.table with headers HOLD, ISBN, MEMBER, STATE, PLACED, EXPIRES (dates.fmt, so \"-\" while waiting), alignment \"rlllll\", one row per open hold sorted by isbn, placed, id. reports.inventory gets a HELD column (ready holds) between OUT and AVAILABLE, right-aligned.\n- CLI: `place-hold ISBN MEMBER` prints \"hold ID\"; `cancel-hold HOLD MEMBER`; `holds` prints reports.holds; `expire-holds` prints \"expired N\". `return`, `cancel-hold` and `expire-holds` print \"hold ID ready for MEMBER\" for each hold made ready, after their other output. Errors print to stderr and return 1 as today.",
+    "may": [
+      "library/__init__.py",
+      "library/acquisitions.py",
+      "library/catalog.py",
+      "library/cli.py",
+      "library/dates.py",
+      "library/errors.py",
+      "library/events.py",
+      "library/export.py",
+      "library/fees.py",
+      "library/holds.py",
+      "library/importer.py",
+      "library/loans.py",
+      "library/members.py",
+      "library/models.py",
+      "library/money.py",
+      "library/notices.py",
+      "library/payments.py",
+      "library/policy.py",
+      "library/reports.py",
+      "library/rooms.py",
+      "library/stats.py",
+      "library/store.py",
+      "library/textfmt.py",
+      "library/validation.py"
+    ]
+  },
+  "tests": [
+    "test_holds",
+    "test_holds_cli"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "strict input",
+  "goal": "Create signup.py with validate(payload) -> cleaned dict, and ValidationError for rejected payloads.",
+  "read": [
+    "test_signup.py"
+  ],
+  "may": [
+    "signup.py"
+  ],
+  "constraints": "- ValidationError is a subclass of ValueError with .errors, a dict {field: message} holding every bad field at once.\n- A payload that is not a dict gives errors with the single key '_'. Unknown keys are errors under their own name.\n- name: required str; surrounding whitespace is stripped; 1 to 40 characters after stripping.\n- age: required int (bool does not count), 13 to 120.\n- email: required str with no whitespace, exactly one '@', something before it, and a domain after it that contains '.' and does not start or end with '.'. Only the domain is lowercased.\n- tags: optional list, default []; each a str of 1 to 20 characters from ASCII a-z, 0-9 and '-'. Duplicates are removed keeping the first; at most 5 may remain.\n- The result has exactly name, age, email and tags. The input is not modified and the returned tags list is new."
+}

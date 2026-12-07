@@ -1,0 +1,17 @@
+# Written by `orchestrate.py promote`: finalists on all 225 exercises, and their repeats.
+
+[[run]]
+name = "q4u-high-full"
+model = "qwen4-unsloth:ud-q4_K_M"
+effort = "high"
+subset = "polyglot-full"
+seed_from = "q4u-high"
+round = "B"
+
+[[run]]
+name = "q38-q4-high-full"
+model = "qwen3.8:27b-mtp-q4_K_M"
+effort = "high"
+subset = "polyglot-full"
+seed_from = "q38-q4-high"
+round = "B"

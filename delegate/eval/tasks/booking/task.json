@@ -1,0 +1,11 @@
+{
+  "kind": "subtle logic",
+  "goal": "Create booking.py with class Calendar(capacity): seat bookings over integer time intervals.",
+  "read": [
+    "test_booking.py"
+  ],
+  "may": [
+    "booking.py"
+  ],
+  "constraints": "- A booking covers start <= t < end. At no time may the booked seats exceed capacity.\n- capacity and seats are ints >= 1 and start, end are ints with end > start, else ValueError.\n- book(start, end, seats=1) -> id raises ValueError, changing nothing, if it does not fit. Ids are never reused.\n- cancel(id) raises KeyError for an unknown or already cancelled id.\n- free_seats(start, end) -> the number of seats free during the whole interval.\n- first_slot(duration, seats=1, after=0) -> the earliest start >= after such that seats are free for duration, or None if seats exceeds capacity. duration is an int >= 1, else ValueError."
+}

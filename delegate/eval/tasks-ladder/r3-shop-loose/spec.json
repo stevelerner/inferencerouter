@@ -1,0 +1,20 @@
+{
+  "rung": "3 loose spec",
+  "big": {
+    "goal": "Add discount codes to the shop. Codes live in a JSON file (code, percent or fixed amount, optional minimum spend and expiry date) and are matched without regard to case. A cart can take one code; unknown, expired or second codes are refused. The discount comes off before tax and shows on the receipt. The CLI gets --code, --codes (file, default codes.json) and --today options. Follow the visible tests for names and formats.",
+    "constraints": "",
+    "may": [
+      "shop/catalog.py",
+      "shop/cart.py",
+      "shop/pricing.py",
+      "shop/receipt.py",
+      "shop/cli.py",
+      "shop/codes.py"
+    ]
+  },
+  "tests": [
+    "test_p1_codes",
+    "test_p2_cart_pricing",
+    "test_p3_receipt_cli"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+ "q4u-high": {
+  "state": "done",
+  "total": 77,
+  "finished": 77,
+  "updated": "2026-12-06 19:12:20"
+ },
+ "q38-q4-high": {
+  "state": "done",
+  "finished": 77
+ },
+ "coder-next-q4": {
+  "smoke": "ok",
+  "state": "done",
+  "finished": 77,
+  "total": 77,
+  "updated": "2026-12-06 19:13:58"
+ },
+ "q4u-high-full": {
+  "state": "done",
+  "finished": 225,
+  "total": 225,
+  "updated": "2026-12-07 06:09:59"
+ },
+ "q38-q4-high-full": {
+  "state": "done",
+  "finished": 225,
+  "total": 225,
+  "updated": "2026-12-07 07:47:41"
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "model": "qwen4-unsloth:ud-q4_K_M",
+ "effort": "high",
+ "edit_format": "whole",
+ "tries": 2,
+ "subset": "21b97bd282",
+ "exercises": 225,
+ "aider": "5dc9490",
+ "subset_name": "polyglot-full",
+ "seed_from": "q4u-high"
+}

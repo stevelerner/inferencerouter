@@ -1,0 +1,9 @@
+{
+ "model": "qwen3-coder-next-unsloth:ud-q4_K_M",
+ "effort": null,
+ "edit_format": "whole",
+ "tries": 2,
+ "subset": "b8e323ddfa",
+ "exercises": 77,
+ "aider": "5dc9490"
+}

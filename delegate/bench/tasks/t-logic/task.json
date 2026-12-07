@@ -1,0 +1,4 @@
+{"id": "t-logic", "base": "146e633", "kind": "logic",
+ "protected": ["docker/apps/tinyolly-common/tests/test_catalog_kind.py"],
+ "done": "cd docker/apps/tinyolly-common && PYTHONPATH=. $BENCH_REPO/.venv-tests/tinyolly-common/bin/python -m pytest tests -q",
+ "regression": "cd docker/apps/tinyolly-ui && PYTHONPATH=../tinyolly-common $BENCH_REPO/.venv-tests/tinyolly-ui/bin/python -m pytest tests -q -x -k 'catalog or service'"}

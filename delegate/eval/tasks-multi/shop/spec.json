@@ -1,0 +1,51 @@
+{
+  "big": {
+    "goal": "Add discount codes to the shop: a codes file and loader, one code per cart, the discount in pricing and tax, a receipt line and CLI options.",
+    "constraints": "- New module shop/codes.py: dataclass Code(code, kind, value, min_subtotal=0, expires=None); kind is \"percent\" (value an int 1-100) or \"fixed\" (value an int of cents > 0; bools are not ints here); min_subtotal in cents; expires a datetime.date or None.\n- codes.load_codes(path): the file is a JSON list of objects with keys code, kind, value and optional min_subtotal and expires (\"YYYY-MM-DD\"). Returns a dict keyed by the upper-cased code, whose Code.code is also upper-cased. A bad kind or value, or two codes equal ignoring case, raises cart.ShopError.\n- Cart gets `code` (None until applied) and apply_code(text, codes, today): looks up text stripped and upper-cased in codes (from load_codes); unknown raises ShopError; a code whose expires is before today raises ShopError (the expiry day itself is still valid); a cart that already has a code raises ShopError. A failed apply leaves the cart unchanged.\n- pricing.discount(cart) in cents: 0 without a code or when the subtotal is below the code's min_subtotal (checked at pricing time, so adding items later can qualify); percent: subtotal * value / 100 rounded half up to a whole cent; fixed: value, but never more than the subtotal.\n- pricing.total(cart, rate): tax is charged on subtotal minus discount; total = subtotal - discount + tax.\n- receipt.render: after the Subtotal row and only when the discount is above 0, a row with label \"Discount <CODE>\" and text \"-\" + money(discount), built with the existing row() helper; the Tax row shows tax on subtotal minus discount; Total uses pricing.total.\n- CLI: options `--code CODE`, `--codes PATH` (default codes.json) and `--today YYYY-MM-DD` (default the real date). Only when --code is given are the codes loaded and applied (after the items are added). ShopError prints to stderr and returns 1 as today.",
+    "may": [
+      "shop/catalog.py",
+      "shop/cart.py",
+      "shop/pricing.py",
+      "shop/receipt.py",
+      "shop/cli.py",
+      "shop/codes.py"
+    ]
+  },
+  "pieces": [
+    {
+      "goal": "Step 1 of 3 (discount codes): add the codes module that loads and validates discount codes.",
+      "constraints": "- New module shop/codes.py: dataclass Code(code, kind, value, min_subtotal=0, expires=None); kind is \"percent\" (value an int 1-100) or \"fixed\" (value an int of cents > 0; bools are not ints here); min_subtotal in cents; expires a datetime.date or None.\n- codes.load_codes(path): the file is a JSON list of objects with keys code, kind, value and optional min_subtotal and expires (\"YYYY-MM-DD\"). Returns a dict keyed by the upper-cased code, whose Code.code is also upper-cased. A bad kind or value, or two codes equal ignoring case, raises cart.ShopError.",
+      "may": [
+        "shop/codes.py"
+      ]
+    },
+    {
+      "goal": "Step 2 of 3 (discount codes): let a cart take one code and apply the discount in pricing and tax.",
+      "constraints": "- Cart gets `code` (None until applied) and apply_code(text, codes, today): looks up text stripped and upper-cased in codes (from load_codes); unknown raises ShopError; a code whose expires is before today raises ShopError (the expiry day itself is still valid); a cart that already has a code raises ShopError. A failed apply leaves the cart unchanged.\n- pricing.discount(cart) in cents: 0 without a code or when the subtotal is below the code's min_subtotal (checked at pricing time, so adding items later can qualify); percent: subtotal * value / 100 rounded half up to a whole cent; fixed: value, but never more than the subtotal.\n- pricing.total(cart, rate): tax is charged on subtotal minus discount; total = subtotal - discount + tax.",
+      "may": [
+        "shop/cart.py",
+        "shop/pricing.py"
+      ]
+    },
+    {
+      "goal": "Step 3 of 3 (discount codes): show the discount on the receipt and add the CLI options.",
+      "constraints": "- receipt.render: after the Subtotal row and only when the discount is above 0, a row with label \"Discount <CODE>\" and text \"-\" + money(discount), built with the existing row() helper; the Tax row shows tax on subtotal minus discount; Total uses pricing.total.\n- CLI: options `--code CODE`, `--codes PATH` (default codes.json) and `--today YYYY-MM-DD` (default the real date). Only when --code is given are the codes loaded and applied (after the items are added). ShopError prints to stderr and returns 1 as today.",
+      "may": [
+        "shop/receipt.py",
+        "shop/cli.py"
+      ]
+    }
+  ],
+  "read": [
+    "shop/catalog.py",
+    "shop/cart.py",
+    "shop/pricing.py",
+    "shop/receipt.py",
+    "shop/cli.py"
+  ],
+  "tests": [
+    "test_p1_codes",
+    "test_p2_cart_pricing",
+    "test_p3_receipt_cli"
+  ]
+}
