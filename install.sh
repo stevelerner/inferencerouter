@@ -5,6 +5,8 @@
 #                         the ask_local MCP tool + the "Local Qwen" rule in ~/.claude/CLAUDE.md (added or updated)
 #   ./install.sh --full   this repo's whole Claude setup: overwrites ~/.claude/CLAUDE.md and same-named agents,
 #                         merges settings (needs jq; ~/.claude/settings.json.bak keeps the first original)
+#   ./install.sh --uninstall   disable delegation: removes the ask_local MCP registration and the "Local Qwen"
+#                         rule from ~/.claude/CLAUDE.md. Does not undo the rest of --full. Rerun ./install.sh to re-enable.
 #
 # The Ollama URL and model come from harnesses/models.toml; override with LOCAL_BASE / LOCAL_MODEL.
 set -euo pipefail
@@ -14,7 +16,31 @@ FULL=0
 case "${1:-}" in
   "") ;;
   --full) FULL=1 ;;
-  *) sed -n '2,9p' "$0"; exit 2 ;;
+  --uninstall)
+    if command -v claude >/dev/null && claude mcp get local-delegate >/dev/null 2>&1; then
+      claude mcp remove local-delegate -s user
+      echo "ask_local: unregistered"
+    else
+      echo "ask_local: not registered"
+    fi
+    python3 - <<'EOF'
+from pathlib import Path
+target = Path.home() / ".claude" / "CLAUDE.md"
+lines = target.read_text().splitlines(keepends=True) if target.exists() else []
+start = next((i for i, l in enumerate(lines) if l.startswith("### Local Qwen")), None)
+if start is None:
+    print("rule: not in ~/.claude/CLAUDE.md")
+else:
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+    before, after = "".join(lines[:start]), "".join(lines[end:])
+    if not after:  # the section was last: drop the blank lines install.sh put before it
+        before = before.rstrip("\n") + "\n" if before.strip() else ""
+    target.write_text(before + after)
+    print("rule: removed from ~/.claude/CLAUDE.md")
+EOF
+    echo "Done. Restart Claude Code. Rerun ./install.sh to re-enable."
+    exit 0 ;;
+  *) sed -n '2,11p' "$0"; exit 2 ;;
 esac
 
 command -v claude >/dev/null || { echo "Claude Code (claude) is not installed"; exit 1; }

@@ -38,6 +38,10 @@ It checks that Ollama serves the model, registers the `ask_local` tool, and adds
 paths filled in) to `~/.claude/CLAUDE.md`, or updates it if it is there. To change the address later:
 `claude mcp remove local-delegate`, then rerun.
 
+**To disable delegation:** `./install.sh --uninstall`, then restart Claude Code. It removes the `ask_local`
+registration and the "Local Qwen" rule; rerun `./install.sh` to re-enable. It does not undo the rest of `--full`
+(CLAUDE.md, agents, settings; `~/.claude/settings.json.bak` holds the original settings).
+
 **3. Restart Claude Code and check:**
 
 | Check | Expect |

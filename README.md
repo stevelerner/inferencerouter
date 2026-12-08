@@ -45,6 +45,7 @@ a 32 GB GPU (an RTX 5090 here).
    one line whether it delegates. `python3 harnesses/status.py` reports any drift from the templates.
 
 Rerun `./install.sh` after pulling: it updates the rule and keeps an existing `ask_local` registration. Details: [`delegate/`](delegate/README.md).
+To disable delegation: `./install.sh --uninstall` (removes `ask_local` and the rule; rerun `./install.sh` to re-enable).
 Optional: [Zed with the same local model](harnesses/zed/README.md#install).
 
 ## What we found
